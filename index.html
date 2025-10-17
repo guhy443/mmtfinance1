@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Momentum + Buidlpad Quiz</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .fade { transition: all 0.5s ease-in-out; opacity: 0; }
+  .fade.show { opacity: 1; }
+</style>
+</head>
+<body class="bg-gradient-to-r from-blue-100 to-purple-200 flex items-center justify-center min-h-screen">
+
+<!-- Start Page -->
+<div id="startPage" class="text-center space-y-6 fade show">
+    <h1 class="text-4xl font-bold text-blue-700 animate-bounce">Momentum + Buidlpad Quiz</h1>
+    <p class="text-lg text-gray-700">15 Questions | Interactive | Fun & Learn!</p>
+    <button onclick="startQuiz()" class="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition duration-300">Start Quiz</button>
+</div>
+
+<!-- Quiz Container -->
+<div id="quizContainer" class="hidden w-full max-w-3xl bg-white p-8 rounded-2xl shadow-lg space-y-6 fade">
+    <div class="flex justify-between items-center">
+        <div id="question" class="text-xl font-semibold text-gray-800"></div>
+        <div id="timer" class="text-lg font-bold text-red-500"></div>
+    </div>
+    <div class="grid grid-cols-1 gap-4" id="options"></div>
+    <div class="text-right font-bold text-blue-700" id="score"></div>
+</div>
+
+<script>
+const quizData = [
+    { q: "Momentum Finance किस ब्लॉकचेन पर आधारित है?", options: ["Ethereum","Solana","Sui","Binance Smart Chain"], answer: 2 },
+    { q: "Momentum Finance का टोकन क्या है?", options: ["MMT","MOM","BUID","SUI"], answer: 0 },
+    { q: "Community Offering Buidlpad पर कब से कब तक है?", options: ["20–25 Oct 2025","22–28 Oct 2025","25–30 Oct 2025","21–27 Oct 2025"], answer: 1 },
+    { q: "Momentum Finance का टोकनॉमिक्स मॉडल कौन सा है?", options: ["ve(2,2)","ve(3,3)","Proof of Stake","Burn & Mint"], answer: 1 },
+    { q: "$MMT Community Offering में कुल कितने कंटेंट क्रिएटर को प्राथमिक आवंटन मिलेगा?", options: ["5000","9000","10000","12000"], answer: 1 },
+    { q: "Buidlpad पर $MMT टोकन के लिए KYC प्रक्रिया कब पूरी करनी है?", options: ["20–22 Oct 2025","22–25 Oct 2025","23–27 Oct 2025","22–28 Oct 2025"], answer: 1 },
+    { q: "Content Creator बनने के लिए किसको टैग करना ज़रूरी है?", options: ["@Ethereum,@Binance","@MMTFinance,@buidlpad","@Solana,@Coinbase","@Momentum,@Sui"], answer: 1 },
+    { q: "Momentum Finance ने कितने राशि का फंडिंग जुटाया है?", options: ["$10M","$12M","$14.5M","$20M"], answer: 2 },
+    { q: "$MMT टोकन की टारगेट राशि कितनी है?", options: ["$3.5M","$4.5M","$5M","$6M"], answer: 1 },
+    { q: "टोकन अनलॉक कब होगा?", options: ["धीरे-धीरे 1 साल में","Token Generation Event (TGE) पर 100%","6 महीने में 50%","3 महीने में 75%"], answer: 1 },
+    { q: "Momentum Finance किस प्रकार का एक्सचेंज है?", options: ["Centralized Exchange (CEX)","Decentralized Exchange (DEX)","NFT Marketplace","Lending Platform"], answer: 1 },
+    { q: "Community Offering में अधिकतम योगदान राशि कितनी है?", options: ["$10,000","$15,000","$20,000","$25,000"], answer: 2 },
+    { q: "Content Creator बनने के लिए सामग्री कहां प्रस्तुत करनी है?", options: ["X पर पोस्ट करें","Momentum वेबसाइट पर अपलोड करें","Buidlpad के प्रोजेक्ट पेज पर भेजें","कोई भी जगह"], answer: 2 },
+    { q: "Momentum Finance का लक्ष्य किसे बढ़ावा देना है?", options: ["NFT ट्रेडिंग","BTCFi (Bitcoin Finance)","GameFi","Stablecoin"], answer: 1 },
+    { q: "ve(3,3) मॉडल किसके लिए डिज़ाइन किया गया है?", options: ["केवल ट्रेडर्स","केवल LPs","सभी प्रतिभागियों","केवल प्रोटोकॉल"], answer: 2 }
+];
+
+let current = 0;
+let score = 0;
+let timer;
+let timeLeft = 15;
+
+function startQuiz() {
+    document.getElementById('startPage').classList.add('hidden');
+    const quizDiv = document.getElementById('quizContainer');
+    quizDiv.classList.remove('hidden');
+    quizDiv.classList.add('show');
+    loadQuiz();
+}
+
+function loadQuiz() {
+    clearInterval(timer);
+    timeLeft = 15;
+    if(current >= quizData.length) {
+        document.getElementById('quizContainer').innerHTML = `
+            <h2 class="text-3xl font-bold text-blue-700 text-center">आपका स्कोर: ${score} / ${quizData.length}</h2>
+            <div class="text-center mt-6">
+                <button onclick="location.reload()" class="px-6 py-3 bg-green-600 text-white rounded-xl hover:bg-green-700 transition">Restart Quiz</button>
+            </div>`;
+        return;
+    }
+    const q = quizData[current];
+    document.getElementById('question').innerText = `${current+1}. ${q.q}`;
+    const optionsDiv = document.getElementById('options');
+    optionsDiv.innerHTML = '';
+    q.options.forEach((opt,i)=>{
+        const btn = document.createElement('button');
+        btn.innerText = opt;
+        btn.className = "px-4 py-2 bg-blue-100 rounded-lg hover:bg-blue-200 transition text-left";
+        btn.onclick = ()=>checkAnswer(i);
+        optionsDiv.appendChild(btn);
+    });
+    document.getElementById('score').innerText = `Score: ${score}`;
+
+    // Timer
+    document.getElementById('timer').innerText = `Time: ${timeLeft}s`;
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timer').innerText = `Time: ${timeLeft}s`;
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            current++;
+            loadQuiz();
+        }
+    },1000);
+}
+
+function checkAnswer(selected) {
+    clearInterval(timer);
+    const correct = quizData[current].answer;
+    const buttons = document.querySelectorAll('#options button');
+    buttons.forEach((btn,i)=>{
+        if(i===correct) btn.classList.add('bg-green-500','text-white');
+        if(i===selected && i!==correct) btn.classList.add('bg-red-500','text-white');
+        btn.disabled = true;
+    });
+    if(selected === correct) score++;
+    current++;
+    setTimeout(loadQuiz,1000);
+}
+</script>
+</body>
+</html>
